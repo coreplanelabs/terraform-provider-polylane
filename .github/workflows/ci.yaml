@@ -13,6 +13,8 @@ permissions:
 
 env:
   CI: "true"
+  # Lock files are not committed, so OpenTofu uses the plugin cache only with this set.
+  TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE: "true"
 
 jobs:
   do:
@@ -45,6 +47,34 @@ jobs:
         uses: cashapp/activate-hermit@e49f5cb4dd64ff0b0b659d1d8df499595451155a # v01.1.2
         with:
           cache: "true"
+
+      # Eleven jobs download the same Go modules and OpenTofu providers in parallel, so one dropped
+      # connection to proxy.golang.org or the registry failed whole runs. Cache them and retry the download.
+      - name: Locate dependency caches
+        id: caches
+        run: |
+          mkdir -p "$RUNNER_TEMP/opentofu-plugins"
+          echo "TF_PLUGIN_CACHE_DIR=$RUNNER_TEMP/opentofu-plugins" >> "$GITHUB_ENV"
+          echo "go-mod=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+          echo "tofu-plugins=$RUNNER_TEMP/opentofu-plugins" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Go modules and OpenTofu providers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.caches.outputs.go-mod }}
+            ${{ steps.caches.outputs.tofu-plugins }}
+          key: deps-${{ runner.os }}-${{ hashFiles('go.sum', 'modules/**/*.tf', 'blueprints/**/*.tf', 'examples/**/*.tf') }}
+          restore-keys: deps-${{ runner.os }}-
+
+      - name: Download Go modules
+        run: |
+          for attempt in 1 2 3; do
+            if go mod download; then exit 0; fi
+            echo "::warning::go mod download failed on attempt ${attempt}"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Run task
         run: task ${{ matrix.task }}
