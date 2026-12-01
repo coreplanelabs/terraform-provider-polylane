@@ -19,21 +19,21 @@ func TestGCPConnectionContract(t *testing.T) {
 		name, method, path, body, result string
 		invoke                           func(context.Context, *Client) error
 	}{
-		{"create", "POST", "/v1/gcp_connection_requests", `"projectId":"example-project"`, `{"requestId":"gcp_request","workspaceId":"workspace","projectId":"example-project","status":"pending"}`, func(ctx context.Context, c *Client) error {
+		{"create", "POST", "/v1/cloud_accounts/gcp/requests", `"projectId":"example-project"`, `{"requestId":"gcp_request","workspaceId":"workspace","projectId":"example-project","status":"pending"}`, func(ctx context.Context, c *Client) error {
 			_, err := c.CreateGCPConnectionRequest(ctx, CreateGCPConnectionRequestInput{WorkspaceID: "workspace", ProjectID: "example-project", IdempotencyKey: "unique"})
 			return err
 		}},
-		{"read", "GET", "/v1/gcp_connection_requests/workspace/gcp_request", "", `{"requestId":"gcp_request","workspaceId":"workspace","projectId":"example-project","status":"active","cloudAccountId":"account"}`, func(ctx context.Context, c *Client) error {
+		{"read", "GET", "/v1/cloud_accounts/gcp/requests/workspace/gcp_request", "", `{"requestId":"gcp_request","workspaceId":"workspace","projectId":"example-project","status":"active","cloudAccountId":"account"}`, func(ctx context.Context, c *Client) error {
 			v, err := c.GetGCPConnection(ctx, "workspace", "account", "gcp_request")
 			if err == nil && v.Status != "registered" {
 				return fmt.Errorf("unstable registration status: %s", v.Status)
 			}
 			return err
 		}},
-		{"revoke", "DELETE", "/v1/gcp_connection_requests/workspace/gcp_request", "{}", `{}`, func(ctx context.Context, c *Client) error {
+		{"revoke", "DELETE", "/v1/cloud_accounts/gcp/requests/workspace/gcp_request", "{}", `{}`, func(ctx context.Context, c *Client) error {
 			return c.DeleteGCPConnectionRequest(ctx, "workspace", "gcp_request")
 		}},
-		{"activate", "POST", "/v1/gcp_connections", `"projectNumber":"123456789"`, `{"requestId":"gcp_request","cloudAccountId":"account","provisioningStatus":"registered"}`, func(ctx context.Context, c *Client) error {
+		{"activate", "POST", "/v1/cloud_accounts/gcp/activate", `"projectNumber":"123456789"`, `{"requestId":"gcp_request","cloudAccountId":"account","provisioningStatus":"registered"}`, func(ctx context.Context, c *Client) error {
 			_, err := c.ActivateGCPConnection(ctx, ActivateGCPConnectionInput{WorkspaceID: "workspace", RequestID: "gcp_request", ProjectNumber: "123456789"})
 			return err
 		}},
@@ -93,5 +93,21 @@ func TestGCPReadRejectsMismatchedOrRevokedConnection(t *testing.T) {
 				t.Fatal("accepted mismatched or inactive connection")
 			}
 		})
+	}
+}
+
+func TestGCPActivationErrorNamesMismatchedParts(t *testing.T) {
+	t.Parallel()
+	client, err := New("key", "https://api.example.com/v1", "test", &http.Client{Transport: gcpTransport(func(*http.Request) (*http.Response, error) {
+		body := `{"success":false,"error":{"message":"Conflict","detail":"[409] GCP connection configuration does not match the setup","metadata":{"mismatches":["assetFeed","logSink"]}},"message":null}`
+		return &http.Response{StatusCode: http.StatusConflict, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.ActivateGCPConnection(context.Background(), ActivateGCPConnectionInput{WorkspaceID: "workspace", RequestID: "gcp_request", ProjectNumber: "123456789"})
+	want := "Polylane API returned HTTP 409: [409] GCP connection configuration does not match the setup (missing or different: assetFeed, logSink)"
+	if err == nil || err.Error() != want {
+		t.Fatalf("error = %v, want %q", err, want)
 	}
 }

@@ -187,15 +187,23 @@ func envelopeMessage(response envelope) string {
 		}
 
 		var object struct {
-			Message string `json:"message"`
-			Detail  string `json:"detail"`
+			Message  string `json:"message"`
+			Detail   string `json:"detail"`
+			Metadata struct {
+				Mismatches []string `json:"mismatches"`
+			} `json:"metadata"`
 		}
 		if json.Unmarshal(raw, &object) == nil {
-			if object.Detail != "" {
-				return object.Detail
+			text := object.Detail
+			if text == "" {
+				text = object.Message
 			}
-			if object.Message != "" {
-				return object.Message
+			if text != "" && len(object.Metadata.Mismatches) > 0 {
+				// GCP activation names each part of the Google setup that is missing or differs only in the metadata.
+				return text + " (missing or different: " + strings.Join(object.Metadata.Mismatches, ", ") + ")"
+			}
+			if text != "" {
+				return text
 			}
 		}
 	}
