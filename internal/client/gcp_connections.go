@@ -7,7 +7,7 @@ import (
 	"net/url"
 )
 
-// GCP uses the beta API contract until these operations reach the published OpenAPI document.
+// GCP connection requests and activation are called by path: the generated client does not cover these operations.
 type GCPConnectionRequest struct {
 	ID             string  `json:"requestId"`
 	WorkspaceID    string  `json:"workspaceId"`

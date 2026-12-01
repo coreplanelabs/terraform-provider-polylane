@@ -95,3 +95,19 @@ func TestGCPReadRejectsMismatchedOrRevokedConnection(t *testing.T) {
 		})
 	}
 }
+
+func TestGCPActivationErrorNamesMismatchedParts(t *testing.T) {
+	t.Parallel()
+	client, err := New("key", "https://api.example.com/v1", "test", &http.Client{Transport: gcpTransport(func(*http.Request) (*http.Response, error) {
+		body := `{"success":false,"error":{"message":"Conflict","detail":"[409] GCP connection configuration does not match the setup","metadata":{"mismatches":["assetFeed","logSink"]}},"message":null}`
+		return &http.Response{StatusCode: http.StatusConflict, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.ActivateGCPConnection(context.Background(), ActivateGCPConnectionInput{WorkspaceID: "workspace", RequestID: "gcp_request", ProjectNumber: "123456789"})
+	want := "Polylane API returned HTTP 409: [409] GCP connection configuration does not match the setup (missing or different: assetFeed, logSink)"
+	if err == nil || err.Error() != want {
+		t.Fatalf("error = %v, want %q", err, want)
+	}
+}
