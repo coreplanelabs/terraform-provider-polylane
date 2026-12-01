@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/coreplanelabs/terraform-provider-polylane/compare/v0.6.0...v0.6.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **gcp:** call the current connection routes and name blocking parts ([#43](https://github.com/coreplanelabs/terraform-provider-polylane/issues/43)) ([59ff524](https://github.com/coreplanelabs/terraform-provider-polylane/commit/59ff5247044a933ccb9846e81f288699dec1dc71))
+* **gcp:** grant the reader storage bucket listing and clear the security gate ([#41](https://github.com/coreplanelabs/terraform-provider-polylane/issues/41)) ([0dfe057](https://github.com/coreplanelabs/terraform-provider-polylane/commit/0dfe057630b7fe01d580d176847831c29a3f9b43))
+
 ## [0.6.0](https://github.com/coreplanelabs/terraform-provider-polylane/compare/v0.5.0...v0.6.0) (2026-10-28)
 
 
