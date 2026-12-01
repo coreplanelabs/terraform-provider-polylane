@@ -169,7 +169,12 @@ tasks:
         EOF
       - |
         for dir in modules/google-connection modules/gcp blueprints/gcp-connection; do
-          tofu -chdir="$dir" init -backend=false -input=false
+          for attempt in 1 2 3; do
+            if tofu -chdir="$dir" init -backend=false -input=false; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "tofu init failed on attempt $attempt"
+            sleep $((attempt * 15))
+          done
           TF_CLI_CONFIG_FILE="{{.ROOT_DIR}}/.task/opentofu/provider-dev.tfrc" tofu -chdir="$dir" validate
         done
       - tofu -chdir=blueprints/gcp-connection test
