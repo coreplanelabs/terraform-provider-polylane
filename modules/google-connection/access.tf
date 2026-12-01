@@ -30,7 +30,7 @@ resource "google_project_iam_custom_role" "metadata" {
   title   = "Polylane connection metadata"
   permissions = [
     "iam.serviceAccounts.get", "iam.workloadIdentityPoolProviders.get", "iam.roles.get",
-    "storage.buckets.get", "cloudasset.feeds.get", "logging.sinks.get",
+    "storage.buckets.get", "storage.buckets.list", "cloudasset.feeds.get", "logging.sinks.get",
     "resourcemanager.projects.get", "serviceusage.services.use",
     "cloudtrace.traces.get", "cloudtrace.traces.list",
     "artifactregistry.repositories.get", "artifactregistry.repositories.list",

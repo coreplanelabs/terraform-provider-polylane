@@ -37,8 +37,14 @@ run "reader_configuration_reads" {
     error_message = "The reader receives no basic role and no role that reads data."
   }
   assert {
-    condition     = alltrue([for permission in ["artifactregistry.dockerimages.list", "alloydb.instances.list"] : contains(google_project_iam_custom_role.metadata.permissions, permission)]) && !contains(google_project_iam_custom_role.metadata.permissions, "artifactregistry.repositories.downloadArtifacts")
-    error_message = "Artifact Registry and AlloyDB reads stay metadata-only."
+    condition = alltrue([
+      for permission in ["artifactregistry.dockerimages.list", "alloydb.instances.list", "storage.buckets.get", "storage.buckets.list"] :
+      contains(google_project_iam_custom_role.metadata.permissions, permission)
+      ]) && alltrue([
+      for permission in ["artifactregistry.repositories.downloadArtifacts", "storage.objects.get", "storage.objects.list"] :
+      !contains(google_project_iam_custom_role.metadata.permissions, permission)
+    ])
+    error_message = "Artifact Registry, AlloyDB and Storage reads stay metadata-only."
   }
 }
 run "resource_names" {
