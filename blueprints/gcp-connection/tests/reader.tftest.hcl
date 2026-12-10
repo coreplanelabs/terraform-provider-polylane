@@ -46,6 +46,11 @@ run "reader_configuration_reads" {
     ])
     error_message = "Artifact Registry, AlloyDB and Storage reads stay metadata-only."
   }
+  assert {
+    condition = alltrue([for service in ["sqladmin.googleapis.com", "cloudkms.googleapis.com", "artifactregistry.googleapis.com", "alloydb.googleapis.com"] :
+    contains(keys(google_project_service.required), service)])
+    error_message = "Every service whose metadata permissions the reader receives has its API enabled."
+  }
 }
 run "resource_names" {
   command = plan
