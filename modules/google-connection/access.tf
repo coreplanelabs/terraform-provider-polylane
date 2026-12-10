@@ -3,7 +3,10 @@ resource "google_project_service" "required" {
     "cloudasset.googleapis.com", "cloudresourcemanager.googleapis.com", "cloudtrace.googleapis.com",
     "iam.googleapis.com", "iamcredentials.googleapis.com", "logging.googleapis.com",
     "monitoring.googleapis.com", "pubsub.googleapis.com", "sts.googleapis.com",
-    "storage.googleapis.com", "container.googleapis.com"
+    "storage.googleapis.com", "container.googleapis.com",
+    # The reader holds metadata permissions on these services, and a project that uses no resource of
+    # a service still needs its API enabled: a disabled API answers 403 instead of an empty list.
+    "sqladmin.googleapis.com", "cloudkms.googleapis.com", "artifactregistry.googleapis.com", "alloydb.googleapis.com"
   ])
   project            = var.project_id
   service            = each.value

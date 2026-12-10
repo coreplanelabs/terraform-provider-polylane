@@ -44,7 +44,9 @@ The bootstrap execution service account receives `roles/config.agent` and the
 installation roles listed in [the parent module](../gcp/README.md). Creating that
 privileged execution identity is part of the generated bootstrap script; this
 child module does not grant its installer project administration permissions.
-The child enables the APIs used by the integration itself.
+The child enables the APIs used by the integration itself. It also enables the Cloud SQL Admin,
+Cloud KMS, Artifact Registry and AlloyDB APIs. The reader holds metadata permissions on those
+services, so a project that uses none of them answers an empty list instead of a disabled-API error.
 
 The runtime reader receives Cloud Asset Viewer, Logging Viewer, Monitoring
 Viewer and Pub/Sub Viewer plus a custom role for activation, bucket metadata
