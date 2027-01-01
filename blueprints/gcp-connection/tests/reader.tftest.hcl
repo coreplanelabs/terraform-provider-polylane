@@ -56,3 +56,55 @@ run "resource_names" {
     error_message = "Customer-visible connection resources use their release names."
   }
 }
+run "reader_service_apis" {
+  command = plan
+  module { source = "../../modules/google-connection" }
+  assert {
+    condition = alltrue([
+      for service in [
+        "alloydb.googleapis.com",
+        "apigateway.googleapis.com",
+        "artifactregistry.googleapis.com",
+        "bigquery.googleapis.com",
+        "bigtableadmin.googleapis.com",
+        "cloudasset.googleapis.com",
+        "cloudbuild.googleapis.com",
+        "clouddeploy.googleapis.com",
+        "cloudfunctions.googleapis.com",
+        "cloudkms.googleapis.com",
+        "cloudresourcemanager.googleapis.com",
+        "cloudscheduler.googleapis.com",
+        "cloudtrace.googleapis.com",
+        "compute.googleapis.com",
+        "container.googleapis.com",
+        "dataflow.googleapis.com",
+        "dataproc.googleapis.com",
+        "dns.googleapis.com",
+        "eventarc.googleapis.com",
+        "file.googleapis.com",
+        "iam.googleapis.com",
+        "iamcredentials.googleapis.com",
+        "logging.googleapis.com",
+        "memcache.googleapis.com",
+        "monitoring.googleapis.com",
+        "pubsub.googleapis.com",
+        "redis.googleapis.com",
+        "run.googleapis.com",
+        "secretmanager.googleapis.com",
+        "serviceusage.googleapis.com",
+        "spanner.googleapis.com",
+        "sqladmin.googleapis.com",
+        "sts.googleapis.com",
+        "storage.googleapis.com",
+        "vpcaccess.googleapis.com",
+        "workflows.googleapis.com",
+      ] :
+      contains(keys(google_project_service.required), service)
+    ])
+    error_message = "The connection enables every API whose configuration the runtime can read."
+  }
+  assert {
+    condition     = alltrue([for service in values(google_project_service.required) : service.disable_on_destroy == false])
+    error_message = "Connection teardown must preserve APIs that other project workloads can use."
+  }
+}
