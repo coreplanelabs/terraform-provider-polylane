@@ -12,7 +12,7 @@ env = {
   "GOTOOLCHAIN": "local",
 }
 
-version "1.27.2" "1.27.3" "1.27.4" {}
+version "1.27.2" "1.27.3" "1.27.4" "1.27.5" {}
 
 sha256sums = {
   "https://go.dev/dl/go1.27.2.darwin-amd64.tar.gz": "587b59182488b23aa6e5fc25110405a3e0e5b38ed2f5b2f46ed13c32aee356fe",
@@ -27,4 +27,8 @@ sha256sums = {
   "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz": "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4",
   "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
   "https://go.dev/dl/go1.27.4.linux-arm64.tar.gz": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
+  "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz": "830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597",
+  "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+  "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+  "https://go.dev/dl/go1.27.5.linux-arm64.tar.gz": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
 }
